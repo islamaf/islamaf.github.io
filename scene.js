@@ -109,8 +109,77 @@ const sunLight = new THREE.PointLight(0xffffff, 95, 0, 1.6);
 scene.add(ambient, sunLight);
 
 /* ---------- the core star ---------- */
-const coreMat = new THREE.MeshBasicMaterial();
-const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.62, 3), coreMat);
+const NOISE = `
+  float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+  float noise(vec3 x) {
+    vec3 i = floor(x), f = fract(x);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+               mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z);
+  }
+  float fbm(vec3 p) { float v = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { v += a * noise(p); p *= 2.03; a *= 0.5; } return v; }
+`;
+const VERT = `
+  varying vec3 vPos; varying vec3 vN; varying vec3 vV;
+  void main() {
+    vPos = position;
+    vN = normalize(normalMatrix * normal);
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vV = normalize(-mv.xyz);
+    gl_Position = projectionMatrix * mv;
+  }
+`;
+const sunUniforms = { uTime: { value: 0 }, uColor: { value: new THREE.Color() }, uLight: { value: 0 } };
+const coreMat = new THREE.ShaderMaterial({
+  uniforms: sunUniforms,
+  vertexShader: VERT,
+  fragmentShader: `
+    uniform float uTime; uniform vec3 uColor; uniform float uLight;
+    varying vec3 vPos; varying vec3 vN; varying vec3 vV;
+    ${NOISE}
+    void main() {
+      vec3 p = normalize(vPos);
+      float cells = fbm(p * 5.0 + vec3(0.0, uTime * 0.12, 0.0));
+      float fine = fbm(p * 14.0 - uTime * 0.2);
+      float heat = clamp(cells * 0.85 + fine * 0.35, 0.0, 1.0);
+      float spots = smoothstep(0.62, 0.78, fbm(p * 2.2 + 4.0 + uTime * 0.02));
+      vec3 hot = mix(uColor, vec3(1.0), 0.8);
+      vec3 cool = uColor * vec3(0.55, 0.32, 0.2);
+      vec3 col = mix(cool, uColor, smoothstep(0.2, 0.6, heat));
+      col = mix(col, hot, smoothstep(0.55, 0.9, heat));
+      col *= 1.0 - spots * 0.55;
+      float mu = clamp(dot(normalize(vN), normalize(vV)), 0.0, 1.0);
+      col *= mix(0.5, 1.15, pow(mu, 0.55));
+      col += uColor * pow(1.0 - mu, 3.0) * 0.5;
+      gl_FragColor = vec4(col, 1.0);
+    }
+  `,
+});
+const core = new THREE.Mesh(new THREE.SphereGeometry(0.7, 96, 64), coreMat);
+
+const coronaMat = new THREE.ShaderMaterial({
+  uniforms: sunUniforms,
+  transparent: true,
+  depthWrite: false,
+  side: THREE.BackSide,
+  blending: THREE.AdditiveBlending,
+  vertexShader: VERT,
+  fragmentShader: `
+    uniform float uTime; uniform vec3 uColor; uniform float uLight;
+    varying vec3 vPos; varying vec3 vN; varying vec3 vV;
+    ${NOISE}
+    void main() {
+      float mu = abs(dot(normalize(vN), normalize(vV)));
+      float f = pow(clamp(mu, 0.0, 1.0), 3.4);
+      float rays = 0.55 + 0.9 * fbm(normalize(vPos) * 3.5 + vec3(uTime * 0.08, 0.0, uTime * 0.05));
+      float a = clamp(f * rays * 1.6, 0.0, 1.0);
+      vec3 c = mix(uColor, vec3(1.0), 0.35);
+      gl_FragColor = vec4(c * a, a * mix(1.0, 0.55, uLight));
+    }
+  `,
+});
+const corona = new THREE.Mesh(new THREE.SphereGeometry(1.25, 64, 48), coronaMat);
+corona.userData.fixed = true;
 
 function glowTexture() {
   const c = document.createElement("canvas");
@@ -128,7 +197,7 @@ const glowTex = glowTexture();
 const haloMat = new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, opacity: 0.85 });
 const halo = new THREE.Sprite(haloMat);
 halo.scale.setScalar(4.4);
-plane.add(core, halo);
+plane.add(core, corona, halo);
 
 /* ---------- orbits ---------- */
 const orbitMat = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.32 });
@@ -340,7 +409,9 @@ let isLight = initial === "light";
 const white = new THREE.Color(0xffffff);
 function paint() {
   renderer.setClearColor(current.bg, 1);
-  coreMat.color.copy(current.accent);
+  sunUniforms.uColor.value.copy(current.accent);
+  sunUniforms.uLight.value = isLight ? 1 : 0;
+  coronaMat.blending = isLight ? THREE.NormalBlending : THREE.AdditiveBlending;
   haloMat.color.copy(current.accent);
   haloMat.blending = isLight ? THREE.NormalBlending : THREE.AdditiveBlending;
   haloMat.opacity = isLight ? 0.35 : 0.85;
@@ -451,10 +522,11 @@ function tick(now) {
     if (b.moonPivot) b.moonPivot.rotation.y += b.spec.moon.speed * dt;
     if (b.sat) b.sat.rotation.y += 1.4 * dt;
   });
-  core.rotation.y += 0.25 * dt;
-  core.rotation.x += 0.08 * dt;
+  sunUniforms.uTime.value = time;
+  core.rotation.y += 0.05 * dt;
   const breath = 1 + Math.sin(time * 1.6) * 0.04;
   core.scale.setScalar(breath);
+  corona.scale.setScalar(breath);
   halo.scale.setScalar(4.4 * (1 + Math.sin(time * 1.1) * 0.05));
   belt.rotation.y += 0.03 * dt;
   stars.rotation.y += 0.004 * dt;
