@@ -155,9 +155,9 @@ a {
 
 .glow {
   z-index: 1;
-  width: 540px;
-  height: 540px;
-  margin: -270px 0 0 -270px;
+  width: 140px;
+  height: 140px;
+  margin: -70px 0 0 -70px;
   border-radius: 50%;
   background: radial-gradient(circle, var(--glow), transparent 68%);
   transform: translate3d(var(--mx, 70vw), var(--my, 30vh), 0);
