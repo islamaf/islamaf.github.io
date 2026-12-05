@@ -1,5 +1,9 @@
 import * as THREE from "three";
 
+/* A tech-flavoured solar system: a glowing "core" star, textured planets with
+   rings, moons and a satellite, an asteroid belt, and faint data-links that tie
+   every body back to the core. Drifts and dims as the page scrolls. */
+
 const PALETTE = {
   dark: { bg: "#090a0c", accent: "#e2ff54", ink: "#f3f0e8", muted: "#a8a296" },
   light: { bg: "#f4efe6", accent: "#c2410c", ink: "#1b1814", muted: "#6f675e" },
@@ -9,102 +13,369 @@ const canvas = document.querySelector("#stage");
 if (!canvas) throw new Error("missing stage");
 
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const renderer = new THREE.WebGLRenderer({
-  canvas,
-  antialias: true,
-  alpha: false,
-  powerPreference: "high-performance",
-});
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 40);
-camera.position.set(0, 0.2, 8.2);
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 120);
+camera.position.set(0, 0.2, 11);
 
-const group = new THREE.Group();
-scene.add(group);
+const system = new THREE.Group(); // positioned / scaled / tilted per scroll
+const plane = new THREE.Group(); // the orbital plane
+system.add(plane);
+scene.add(system);
 
-const orbitMaterial = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.55 });
-const coreMaterial = new THREE.MeshBasicMaterial({ wireframe: true, transparent: true, opacity: 0.9 });
-const innerMaterial = new THREE.MeshBasicMaterial({ wireframe: true, transparent: true, opacity: 0.8 });
-const satMaterial = new THREE.MeshBasicMaterial({ color: 0xe2ff54 });
-
-function orbit(rx, rz) {
-  const curve = new THREE.EllipseCurve(0, 0, rx, rz, 0, Math.PI * 2, false, 0);
-  const points = curve.getPoints(180).map((p) => new THREE.Vector3(p.x, 0, p.y));
-  return new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(points), orbitMaterial);
+/* ---------- procedural textures ---------- */
+function rand(seed) {
+  let s = seed;
+  return () => {
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
 }
 
-const rigs = [
-  { rx: 1.65, rz: 1.65, tiltX: 1.15, tiltZ: 0.15, speed: 0.18, sat: 0.075 },
-  { rx: 2.15, rz: 2.4, tiltX: 0.35, tiltZ: 0.95, speed: -0.13, sat: 0.06 },
-  { rx: 2.7, rz: 2.15, tiltX: 1.75, tiltZ: 0.45, speed: 0.11, sat: 0 },
-].map((spec) => {
-  const pivot = new THREE.Object3D();
-  pivot.rotation.x = spec.tiltX;
-  pivot.rotation.z = spec.tiltZ;
-  pivot.add(orbit(spec.rx, spec.rz));
-  if (spec.sat) {
-    const sat = new THREE.Mesh(new THREE.OctahedronGeometry(spec.sat, 0), satMaterial);
-    sat.position.set(spec.rx, 0, 0);
-    pivot.add(sat);
+function paintTexture(seed, draw) {
+  const c = document.createElement("canvas");
+  c.width = 512;
+  c.height = 256;
+  const ctx = c.getContext("2d");
+  draw(ctx, rand(seed), c.width, c.height);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  return tex;
+}
+
+function banded(colors) {
+  return (ctx, r, w, h) => {
+    const bands = 26;
+    for (let i = 0; i < bands; i += 1) {
+      ctx.fillStyle = colors[Math.floor(r() * colors.length)];
+      const y0 = (i / bands) * h;
+      ctx.beginPath();
+      ctx.moveTo(0, y0);
+      for (let x = 0; x <= w; x += 16) ctx.lineTo(x, y0 + Math.sin(x * 0.03 + i) * 3);
+      ctx.lineTo(w, h);
+      ctx.lineTo(0, h);
+      ctx.fill();
+    }
+  };
+}
+
+function blotchy(base, colors, count = 220) {
+  return (ctx, r, w, h) => {
+    ctx.fillStyle = base;
+    ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < count; i += 1) {
+      ctx.globalAlpha = 0.18 + r() * 0.3;
+      ctx.fillStyle = colors[Math.floor(r() * colors.length)];
+      ctx.beginPath();
+      ctx.ellipse(r() * w, r() * h, 6 + r() * 38, 4 + r() * 22, r() * 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  };
+}
+
+/* "circuit" city-lights: a dotted grid overlay for the tech world */
+function circuit(base, line) {
+  return (ctx, r, w, h) => {
+    ctx.fillStyle = base;
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = line;
+    ctx.fillStyle = line;
+    ctx.lineWidth = 1.5;
+    for (let i = 0; i < 90; i += 1) {
+      let x = Math.round((r() * w) / 16) * 16;
+      let y = Math.round((r() * h) / 16) * 16;
+      ctx.globalAlpha = 0.35 + r() * 0.5;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      for (let k = 0; k < 4; k += 1) {
+        if (r() > 0.5) x += (r() > 0.5 ? 1 : -1) * 16 * (1 + Math.floor(r() * 3));
+        else y += (r() > 0.5 ? 1 : -1) * 16 * (1 + Math.floor(r() * 3));
+        ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.fillRect(x - 2, y - 2, 4, 4);
+    }
+    ctx.globalAlpha = 1;
+  };
+}
+
+/* ---------- lights ---------- */
+const ambient = new THREE.AmbientLight(0xffffff, 0.42);
+const sunLight = new THREE.PointLight(0xffffff, 95, 0, 1.6);
+scene.add(ambient, sunLight);
+
+/* ---------- the core star ---------- */
+const coreMat = new THREE.MeshBasicMaterial();
+const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.62, 3), coreMat);
+
+function glowTexture() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 256;
+  const ctx = c.getContext("2d");
+  const g = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+  g.addColorStop(0, "rgba(255,255,255,1)");
+  g.addColorStop(0.25, "rgba(255,255,255,0.45)");
+  g.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 256, 256);
+  return new THREE.CanvasTexture(c);
+}
+const glowTex = glowTexture();
+const haloMat = new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, opacity: 0.85 });
+const halo = new THREE.Sprite(haloMat);
+halo.scale.setScalar(4.4);
+plane.add(core, halo);
+
+/* ---------- orbits ---------- */
+const orbitMat = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.32 });
+const tickMat = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.55 });
+
+function ring(radius, material, segments = 220) {
+  const pts = [];
+  for (let i = 0; i < segments; i += 1) {
+    const a = (i / segments) * Math.PI * 2;
+    pts.push(new THREE.Vector3(Math.cos(a) * radius, 0, Math.sin(a) * radius));
   }
-  group.add(pivot);
-  return { pivot, speed: spec.speed };
+  return new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), material);
+}
+
+/* small tick marks around an orbit, like a gauge */
+function ticks(radius, n) {
+  const pts = [];
+  for (let i = 0; i < n; i += 1) {
+    const a = (i / n) * Math.PI * 2;
+    const inner = radius - (i % 5 === 0 ? 0.09 : 0.04);
+    pts.push(new THREE.Vector3(Math.cos(a) * inner, 0, Math.sin(a) * inner));
+    pts.push(new THREE.Vector3(Math.cos(a) * radius, 0, Math.sin(a) * radius));
+  }
+  return new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), tickMat);
+}
+
+/* ---------- planets ---------- */
+const specs = [
+  { r: 1.75, size: 0.17, speed: 0.55, tilt: 0.06, phase: 0.4, tex: circuit("#10343a", "#7ef0e3"), spin: 0.6 },
+  { r: 2.5, size: 0.3, speed: 0.34, tilt: -0.05, phase: 2.2, tex: blotchy("#3b5bdb", ["#7aa2ff", "#1c2f7a", "#b6caff"]), spin: 0.4, moon: { r: 0.5, size: 0.07, speed: 1.6 } },
+  { r: 3.55, size: 0.5, speed: 0.2, tilt: 0.08, phase: 4.1, tex: banded(["#d9a066", "#b9743f", "#efd2a4", "#8f5a2e", "#e6b97e"]), spin: 0.3, ring: { inner: 0.74, outer: 1.18, tilt: 0.45 }, satellite: true },
+  { r: 4.55, size: 0.26, speed: 0.14, tilt: -0.09, phase: 5.5, tex: blotchy("#b4452f", ["#e07a5f", "#7a2616", "#f4a58a"]), spin: 0.5 },
+  { r: 5.5, size: 0.34, speed: 0.1, tilt: 0.04, phase: 1.1, tex: banded(["#9fd8e6", "#6cb7cc", "#d6f1f7", "#4f98b0"]), spin: 0.35, ring: { inner: 0.52, outer: 0.78, tilt: -0.6 }, moon: { r: 0.55, size: 0.06, speed: 1.1 } },
+];
+
+const ringTex = (() => {
+  const c = document.createElement("canvas");
+  c.width = 256;
+  c.height = 1;
+  const ctx = c.getContext("2d");
+  const r = rand(77);
+  for (let x = 0; x < 256; x += 1) {
+    const a = 0.25 + r() * 0.65;
+    ctx.fillStyle = `rgba(235,225,205,${a})`;
+    ctx.fillRect(x, 0, 1, 1);
+  }
+  return new THREE.CanvasTexture(c);
+})();
+
+function makeRing(inner, outer) {
+  const geo = new THREE.RingGeometry(inner, outer, 96, 1);
+  const pos = geo.attributes.position;
+  const uv = geo.attributes.uv;
+  for (let i = 0; i < pos.count; i += 1) {
+    const d = Math.hypot(pos.getX(i), pos.getY(i));
+    uv.setXY(i, (d - inner) / (outer - inner), 0.5);
+  }
+  const mat = new THREE.MeshBasicMaterial({ map: ringTex, side: THREE.DoubleSide, transparent: true, opacity: 0.8, depthWrite: false });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.rotation.x = Math.PI / 2;
+  return mesh;
+}
+
+const satBodyMat = new THREE.MeshStandardMaterial({ color: 0xdedede, roughness: 0.4, metalness: 0.7 });
+const satPanelMat = new THREE.MeshBasicMaterial({ color: 0xe2ff54 });
+
+const bodies = [];
+const linkPairs = [];
+
+specs.forEach((spec) => {
+  const pivot = new THREE.Object3D();
+  pivot.rotation.x = spec.tilt;
+  pivot.rotation.y = spec.phase;
+  pivot.add(ring(spec.r, orbitMat), ticks(spec.r, 120));
+
+  const holder = new THREE.Object3D();
+  holder.position.set(spec.r, 0, 0);
+  const mesh = new THREE.Mesh(
+    new THREE.SphereGeometry(spec.size, 48, 32),
+    new THREE.MeshStandardMaterial({ map: paintTexture(Math.floor(spec.r * 100) + 7, spec.tex), roughness: 0.85, metalness: 0.05 })
+  );
+  holder.add(mesh);
+
+  if (spec.ring) {
+    const rg = makeRing(spec.size * (spec.ring.inner / 0.5) * 0.75 + 0.06, spec.size * (spec.ring.outer / 0.5) * 0.75 + 0.1);
+    rg.rotation.z = spec.ring.tilt;
+    holder.add(rg);
+  }
+
+  let moonPivot = null;
+  if (spec.moon) {
+    moonPivot = new THREE.Object3D();
+    moonPivot.add(ring(spec.moon.r, orbitMat, 64));
+    const moon = new THREE.Mesh(
+      new THREE.SphereGeometry(spec.moon.size, 20, 16),
+      new THREE.MeshStandardMaterial({ color: 0xc9c5bc, roughness: 1 })
+    );
+    moon.position.set(spec.moon.r, 0, 0);
+    moonPivot.add(moon);
+    moonPivot.rotation.z = 0.4;
+    holder.add(moonPivot);
+  }
+
+  let sat = null;
+  if (spec.satellite) {
+    const satOrbit = new THREE.Object3D();
+    satOrbit.rotation.z = 1.1;
+    satOrbit.add(ring(0.95, orbitMat, 64));
+    sat = new THREE.Object3D();
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.05, 0.05), satBodyMat);
+    const wings = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.004, 0.24), satPanelMat);
+    body.position.set(0.95, 0, 0);
+    wings.position.set(0.95, 0, 0);
+    sat.add(body, wings);
+    satOrbit.add(sat);
+    holder.add(satOrbit);
+  }
+
+  pivot.add(holder);
+  plane.add(pivot);
+  bodies.push({ pivot, holder, mesh, moonPivot, sat, spec });
 });
 
-const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.92, 1), coreMaterial);
-const inner = new THREE.Mesh(new THREE.IcosahedronGeometry(0.42, 0), innerMaterial);
-group.add(core, inner);
-
-const count = window.innerWidth < 800 ? 220 : 520;
-const positions = new Float32Array(count * 3);
-for (let i = 0; i < count; i += 1) {
-  const radius = 3.2 + Math.random() * 4.4;
-  const theta = Math.random() * Math.PI * 2;
-  const phi = Math.acos(2 * Math.random() - 1);
-  positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
-  positions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta) * 0.72;
-  positions[i * 3 + 2] = radius * Math.cos(phi);
+/* ---------- asteroid belt (between planets 3 & 4) ---------- */
+const beltMat = new THREE.MeshStandardMaterial({ roughness: 1, flatShading: true });
+const beltCount = window.innerWidth < 800 ? 180 : 420;
+const belt = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.035, 0), beltMat, beltCount);
+const dummy = new THREE.Object3D();
+const br = rand(31337);
+for (let i = 0; i < beltCount; i += 1) {
+  const a = br() * Math.PI * 2;
+  const rad = 4.0 + br() * 0.28;
+  dummy.position.set(Math.cos(a) * rad, (br() - 0.5) * 0.12, Math.sin(a) * rad);
+  dummy.rotation.set(br() * 3, br() * 3, br() * 3);
+  dummy.scale.setScalar(0.5 + br() * 1.6);
+  dummy.updateMatrix();
+  belt.setMatrixAt(i, dummy.matrix);
 }
-const dust = new THREE.Points(
-  new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(positions, 3)),
-  new THREE.PointsMaterial({ size: 0.028, transparent: true, opacity: 0.75, depthWrite: false })
-);
-scene.add(dust);
+plane.add(belt);
 
-const home = document.body.dataset.page === "home";
+/* ---------- data links: core ↔ planets ---------- */
+const linkMat = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.16 });
+const linkGeo = new THREE.BufferGeometry();
+const linkPos = new Float32Array(bodies.length * 2 * 3);
+linkGeo.setAttribute("position", new THREE.BufferAttribute(linkPos, 3));
+const links = new THREE.LineSegments(linkGeo, linkMat);
+links.frustumCulled = false;
+plane.add(links);
+
+const tmp = new THREE.Vector3();
+function updateLinks() {
+  bodies.forEach((b, i) => {
+    b.holder.getWorldPosition(tmp);
+    plane.worldToLocal(tmp);
+    linkPos[i * 6] = 0;
+    linkPos[i * 6 + 1] = 0;
+    linkPos[i * 6 + 2] = 0;
+    linkPos[i * 6 + 3] = tmp.x;
+    linkPos[i * 6 + 4] = tmp.y;
+    linkPos[i * 6 + 5] = tmp.z;
+  });
+  linkGeo.attributes.position.needsUpdate = true;
+}
+
+/* ---------- starfield ---------- */
+const starCount = window.innerWidth < 800 ? 500 : 1100;
+const starPos = new Float32Array(starCount * 3);
+const sr = rand(2024);
+for (let i = 0; i < starCount; i += 1) {
+  const radius = 18 + sr() * 38;
+  const theta = sr() * Math.PI * 2;
+  const phi = Math.acos(2 * sr() - 1);
+  starPos[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+  starPos[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
+  starPos[i * 3 + 2] = radius * Math.cos(phi);
+}
+const stars = new THREE.Points(
+  new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(starPos, 3)),
+  new THREE.PointsMaterial({ size: 0.075, transparent: true, opacity: 0.8, depthWrite: false })
+);
+scene.add(stars);
+
+/* ---------- state ---------- */
 const pointer = { x: 0, y: 0 };
 const look = { x: 0, y: 0 };
-let pulse = 0;
-let theme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
-const current = {
-  bg: new THREE.Color(PALETTE[theme].bg),
-  accent: new THREE.Color(PALETTE[theme].accent),
-  ink: new THREE.Color(PALETTE[theme].ink),
-  muted: new THREE.Color(PALETTE[theme].muted),
-};
-const target = {
-  bg: current.bg.clone(),
-  accent: current.accent.clone(),
-  ink: current.ink.clone(),
-  muted: current.muted.clone(),
-};
+let scrollP = 0; // smoothed scroll progress through the hero (0..1)
+let scrollAll = 0; // smoothed progress through the whole page (0..1)
+let time = 0;
 
+const current = {
+  bg: new THREE.Color(PALETTE.dark.bg),
+  accent: new THREE.Color(PALETTE.dark.accent),
+  ink: new THREE.Color(PALETTE.dark.ink),
+  muted: new THREE.Color(PALETTE.dark.muted),
+};
+const initial = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+const target = {
+  bg: new THREE.Color(PALETTE[initial].bg),
+  accent: new THREE.Color(PALETTE[initial].accent),
+  ink: new THREE.Color(PALETTE[initial].ink),
+  muted: new THREE.Color(PALETTE[initial].muted),
+};
+current.bg.copy(target.bg);
+current.accent.copy(target.accent);
+current.ink.copy(target.ink);
+current.muted.copy(target.muted);
+let isLight = initial === "light";
+
+const white = new THREE.Color(0xffffff);
 function paint() {
   renderer.setClearColor(current.bg, 1);
-  orbitMaterial.color.copy(current.accent);
-  coreMaterial.color.copy(current.ink);
-  innerMaterial.color.copy(current.accent);
-  satMaterial.color.copy(current.accent);
-  dust.material.color.copy(current.muted);
+  coreMat.color.copy(current.accent);
+  haloMat.color.copy(current.accent);
+  haloMat.blending = isLight ? THREE.NormalBlending : THREE.AdditiveBlending;
+  haloMat.opacity = isLight ? 0.35 : 0.85;
+  orbitMat.color.copy(current.ink);
+  tickMat.color.copy(current.muted);
+  linkMat.color.copy(current.accent);
+  linkMat.opacity = isLight ? 0.3 : 0.16;
+  satPanelMat.color.copy(current.accent);
+  beltMat.color.copy(current.muted);
+  stars.material.color.copy(isLight ? current.muted : current.ink);
+  stars.material.opacity = isLight ? 0.55 : 0.8;
+  sunLight.color.copy(current.accent).lerp(white, 0.55);
 }
+
+const ease = (t) => t * t * (3 - 2 * t);
+const lerp = (a, b, t) => a + (b - a) * t;
 
 function place() {
   const narrow = window.innerWidth < 860;
-  const scale = home ? (narrow ? 0.82 : 1) : narrow ? 0.62 : 0.74;
-  group.position.set(narrow ? 0.15 : home ? 2.15 : 3.05, narrow ? 0.35 : 0.1, 0);
-  group.scale.setScalar(scale * (1 + pulse * 0.08));
+  const s = ease(scrollP);
+  const heroX = narrow ? 0 : 2.95;
+  const heroY = narrow ? 1.3 : 0.05;
+  const heroScale = narrow ? 0.46 : 0.74;
+  const farScale = narrow ? 0.62 : 1.2;
+  system.position.set(lerp(heroX, narrow ? 0 : -0.4, s), lerp(heroY, 0, s), lerp(0, -1.5, s));
+  system.scale.setScalar(lerp(heroScale, farScale, s));
+  system.rotation.x = lerp(0.62, 1.05, s) + Math.sin(scrollAll * Math.PI * 2) * 0.12;
+  system.rotation.z = lerp(-0.18, 0.1, s);
+  system.rotation.y = scrollAll * Math.PI * 1.4;
+}
+
+function readScroll() {
+  const vh = Math.max(window.innerHeight, 1);
+  const max = Math.max(document.documentElement.scrollHeight - vh, 1);
+  return { hero: Math.min(1, window.scrollY / (vh * 0.85)), all: Math.min(1, window.scrollY / max) };
 }
 
 function resize() {
@@ -113,8 +384,16 @@ function resize() {
   camera.aspect = width / Math.max(height, 1);
   camera.updateProjectionMatrix();
   renderer.setSize(width, height, false);
+  const sc = readScroll();
+  scrollP = sc.hero;
+  scrollAll = sc.all;
   place();
   if (reduced) render();
+}
+
+function render() {
+  camera.lookAt(0, 0, 0);
+  renderer.render(scene, camera);
 }
 
 paint();
@@ -127,19 +406,9 @@ window.addEventListener("pointermove", (event) => {
   document.documentElement.style.setProperty("--my", `${event.clientY}px`);
 });
 
-window.addEventListener("pointerdown", (event) => {
-  if (event.target.closest("a, button")) return;
-  pulse = 1;
-});
-
-function render() {
-  camera.lookAt(group.position);
-  renderer.render(scene, camera);
-}
-
 window.addEventListener("themechange", (event) => {
   const next = PALETTE[event.detail] ? event.detail : "dark";
-  theme = next;
+  isLight = next === "light";
   target.bg.set(PALETTE[next].bg);
   target.accent.set(PALETTE[next].accent);
   target.ink.set(PALETTE[next].ink);
@@ -154,6 +423,7 @@ window.addEventListener("themechange", (event) => {
 });
 
 window.addEventListener("resize", resize);
+if (reduced) window.addEventListener("scroll", resize, { passive: true });
 
 let frame = 0;
 let last = performance.now();
@@ -161,6 +431,7 @@ let last = performance.now();
 function tick(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
+  time += dt;
 
   const blend = 1 - Math.exp(-dt / 0.28);
   current.bg.lerp(target.bg, blend);
@@ -169,31 +440,42 @@ function tick(now) {
   current.muted.lerp(target.muted, blend);
   paint();
 
-  if (!reduced) {
-    rigs.forEach((rig) => {
-      rig.pivot.rotation.y += rig.speed * dt;
-    });
-    core.rotation.y += 0.18 * dt;
-    core.rotation.x += 0.07 * dt;
-    inner.rotation.y -= 0.32 * dt;
-    inner.rotation.z += 0.12 * dt;
-    const breath = 1 + Math.sin(now * 0.0014) * 0.035;
-    core.scale.setScalar(breath);
-    inner.scale.setScalar(1.05 + Math.sin(now * 0.0018 + 1) * 0.06);
-    dust.rotation.y += 0.015 * dt;
-    pulse += (0 - pulse) * Math.min(1, dt * 2.4);
-    place();
-  }
+  const sc = readScroll();
+  const follow = Math.min(1, dt * 4);
+  scrollP += (sc.hero - scrollP) * follow;
+  scrollAll += (sc.all - scrollAll) * follow;
+
+  bodies.forEach((b) => {
+    b.pivot.rotation.y += b.spec.speed * dt * 0.6;
+    b.mesh.rotation.y += b.spec.spin * dt;
+    if (b.moonPivot) b.moonPivot.rotation.y += b.spec.moon.speed * dt;
+    if (b.sat) b.sat.rotation.y += 1.4 * dt;
+  });
+  core.rotation.y += 0.25 * dt;
+  core.rotation.x += 0.08 * dt;
+  const breath = 1 + Math.sin(time * 1.6) * 0.04;
+  core.scale.setScalar(breath);
+  halo.scale.setScalar(4.4 * (1 + Math.sin(time * 1.1) * 0.05));
+  belt.rotation.y += 0.03 * dt;
+  stars.rotation.y += 0.004 * dt;
+
+  updateLinks();
+  place();
 
   look.x += (pointer.y * 0.28 - look.x) * Math.min(1, dt * 2.2);
   look.y += (pointer.x * 0.45 - look.y) * Math.min(1, dt * 2.2);
   camera.position.x = look.y * 0.9;
   camera.position.y = 0.2 - look.x * 0.7;
   render();
-  if (!reduced) frame = requestAnimationFrame(tick);
+  frame = requestAnimationFrame(tick);
 }
 
-frame = requestAnimationFrame(tick);
+if (reduced) {
+  updateLinks();
+  render();
+} else {
+  frame = requestAnimationFrame(tick);
+}
 
 document.addEventListener("visibilitychange", () => {
   if (reduced) return;

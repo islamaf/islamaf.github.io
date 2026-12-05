@@ -27,16 +27,15 @@ document.querySelector(".theme-switch")?.addEventListener("click", () => {
   window.dispatchEvent(new CustomEvent("themechange", { detail: next }));
 });
 
-const page = location.pathname.split("/").pop() || "index.html";
-document.querySelectorAll(".nav-links a").forEach((link) => {
-  const href = link.getAttribute("href");
-  if (href === page || ((page === "" || page === "index.html") && href === "index.html")) {
-    link.setAttribute("aria-current", "page");
-  }
-});
-
+/* ---------- navigation ---------- */
 const menu = document.querySelector(".menu");
 const links = document.querySelector(".nav-links");
+
+function closeMenu() {
+  menu?.setAttribute("aria-expanded", "false");
+  links?.classList.remove("open");
+}
+
 menu?.addEventListener("click", () => {
   const open = menu.getAttribute("aria-expanded") === "true";
   menu.setAttribute("aria-expanded", String(!open));
@@ -44,18 +43,59 @@ menu?.addEventListener("click", () => {
 });
 
 document.addEventListener("click", (event) => {
-  if (!menu || !links) return;
+  if (event.target.closest(".nav-links a")) return closeMenu();
   if (event.target.closest(".menu") || event.target.closest(".nav-links")) return;
-  menu.setAttribute("aria-expanded", "false");
-  links.classList.remove("open");
+  closeMenu();
 });
 
 document.addEventListener("keydown", (event) => {
-  if (event.key !== "Escape" || !menu || !links) return;
-  menu.setAttribute("aria-expanded", "false");
-  links.classList.remove("open");
+  if (event.key === "Escape") closeMenu();
 });
 
+/* scroll-spy: highlight the nav link of the section in view */
+const navLinks = [...document.querySelectorAll(".nav-links a[href^='#']")];
+const sections = navLinks
+  .map((link) => document.querySelector(link.getAttribute("href")))
+  .filter(Boolean);
+
+function setActive() {
+  const line = window.innerHeight * 0.35;
+  let active = sections[0];
+  for (const section of sections) {
+    if (section.getBoundingClientRect().top <= line) active = section;
+  }
+  const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+  if (atEnd) active = sections[sections.length - 1];
+  navLinks.forEach((link) => {
+    const on = active && link.getAttribute("href") === `#${active.id}`;
+    if (on) link.setAttribute("aria-current", "true");
+    else link.removeAttribute("aria-current");
+  });
+}
+
+/* veil: dims the 3D scene behind content as you scroll past the hero */
+function setVeil() {
+  const v = Math.min(1, window.scrollY / (window.innerHeight * 0.8));
+  root.style.setProperty("--veil", v.toFixed(3));
+}
+
+let ticking = false;
+function onScroll() {
+  if (ticking) return;
+  ticking = true;
+  requestAnimationFrame(() => {
+    ticking = false;
+    setActive();
+    setVeil();
+  });
+}
+
+window.addEventListener("scroll", onScroll, { passive: true });
+window.addEventListener("resize", onScroll);
+setActive();
+setVeil();
+
+/* ---------- toast + copy ---------- */
 const toast = document.querySelector(".toast");
 let toastTimer = 0;
 
@@ -84,6 +124,7 @@ document.querySelectorAll("[data-copy]").forEach((node) => {
   });
 });
 
+/* ---------- reveal on scroll ---------- */
 const reveals = document.querySelectorAll(".reveal");
 if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
   reveals.forEach((node) => node.classList.add("in"));
@@ -100,7 +141,7 @@ if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
   );
   reveals.forEach((node, index) => {
     if (!node.style.getPropertyValue("--d")) {
-      node.style.setProperty("--d", `${Math.min(index * 70, 420)}ms`);
+      node.style.setProperty("--d", `${Math.min((index % 5) * 70, 280)}ms`);
     }
     observer.observe(node);
   });
