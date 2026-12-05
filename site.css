@@ -193,9 +193,24 @@ html[data-theme="light"] .grain {
   align-items: center;
   gap: 22px;
   padding: 18px 28px;
-  background: color-mix(in srgb, var(--bg) 70%, transparent);
-  backdrop-filter: blur(16px);
+  background: transparent;
+  transition: background 0.5s ease, padding 0.5s var(--ease);
 }
+
+.nav::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -28px;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 88%, transparent) 0%, color-mix(in srgb, var(--bg) 55%, transparent) 55%, transparent 100%);
+  backdrop-filter: blur(10px);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
+}
+
+.nav.scrolled::before { opacity: 1; }
 
 .brand {
   display: inline-flex;

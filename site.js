@@ -74,6 +74,10 @@ function setActive() {
 }
 
 /* veil: dims the 3D scene behind content as you scroll past the hero */
+function setNav() {
+  document.querySelector(".nav")?.classList.toggle("scrolled", window.scrollY > 12);
+}
+
 function setVeil() {
   const v = Math.min(1, window.scrollY / (window.innerHeight * 0.8));
   root.style.setProperty("--veil", v.toFixed(3));
@@ -87,6 +91,7 @@ function onScroll() {
     ticking = false;
     setActive();
     setVeil();
+    setNav();
   });
 }
 
@@ -94,6 +99,7 @@ window.addEventListener("scroll", onScroll, { passive: true });
 window.addEventListener("resize", onScroll);
 setActive();
 setVeil();
+setNav();
 
 /* ---------- toast + copy ---------- */
 const toast = document.querySelector(".toast");

@@ -338,6 +338,53 @@ for (let i = 0; i < beltCount; i += 1) {
 }
 plane.add(belt);
 
+/* ---------- floating tech icons (stack used across my roles) ---------- */
+const STACK = [
+  ["Node.js", "nodedotjs"], ["Express", "express"], ["React", "react"], ["Redux", "redux"],
+  ["Next.js", "nextdotjs"], ["PostgreSQL", "postgresql"], ["MongoDB", "mongodb"], ["AWS", "amazonaws"],
+  ["Python", "python"], ["FastAPI", "fastapi"], ["Flask", "flask"], ["Redis", "redis"],
+];
+const ICON_RINGS = [2.15, 2.95, 4.85, 5.9];
+const labels = [];
+const lr = rand(909);
+
+async function loadIcon(slug) {
+  const svg = (await (await fetch(`icons/${slug}.svg`)).text()).replace("<svg", '<svg fill="#fff" width="128" height="128"');
+  const img = new Image();
+  img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  await img.decode();
+  return img;
+}
+
+STACK.forEach(([name, slug], i) => {
+  const c = document.createElement("canvas");
+  c.width = c.height = 128;
+  const texture = new THREE.CanvasTexture(c);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  const material = new THREE.SpriteMaterial({ map: texture, transparent: true, opacity: 0.9, depthWrite: false });
+  const sprite = new THREE.Sprite(material);
+  sprite.scale.set(0.52, 0.52, 1);
+  sprite.name = name;
+  sprite.visible = false;
+  const pivot = new THREE.Object3D();
+  const radius = ICON_RINGS[i % ICON_RINGS.length] + (lr() - 0.5) * 0.3;
+  pivot.rotation.x = (lr() - 0.5) * 0.35;
+  pivot.rotation.y = (i / STACK.length) * Math.PI * 2 + lr();
+  sprite.position.set(radius, (lr() - 0.5) * 0.4, 0);
+  pivot.add(sprite);
+  plane.add(pivot);
+  labels.push({ material, pivot, speed: (0.025 + lr() * 0.04) * (i % 2 ? 1 : -1) });
+  loadIcon(slug)
+    .then((img) => {
+      const ctx = c.getContext("2d");
+      ctx.drawImage(img, 14, 14, 100, 100);
+      texture.needsUpdate = true;
+      sprite.visible = true;
+      if (reduced) render();
+    })
+    .catch(() => {});
+});
+
 /* ---------- data links: core ↔ planets ---------- */
 const linkMat = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.16 });
 const linkGeo = new THREE.BufferGeometry();
@@ -423,6 +470,7 @@ function paint() {
   beltMat.color.copy(current.muted);
   stars.material.color.copy(isLight ? current.muted : current.ink);
   stars.material.opacity = isLight ? 0.55 : 0.8;
+  labels.forEach((l) => l.material.color.copy(current.ink));
   sunLight.color.copy(current.accent).lerp(white, 0.55);
 }
 
@@ -529,6 +577,7 @@ function tick(now) {
   corona.scale.setScalar(breath);
   halo.scale.setScalar(4.4 * (1 + Math.sin(time * 1.1) * 0.05));
   belt.rotation.y += 0.03 * dt;
+  labels.forEach((l) => { l.pivot.rotation.y += l.speed * dt; });
   stars.rotation.y += 0.004 * dt;
 
   updateLinks();
