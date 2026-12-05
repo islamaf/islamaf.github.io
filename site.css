@@ -1000,3 +1000,41 @@ html.js .reveal.in {
   .node.hub { font-size: 0.95rem; padding: 6px 12px; }
   .node.center { font-size: 1rem; padding: 8px 14px; }
 }
+
+/* ---------- icon popover ---------- */
+.tip {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 7;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 60%, var(--line));
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(10px);
+  color: var(--ink);
+  font-family: Fraunces, serif;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 22%, transparent);
+  transition: opacity 0.3s ease;
+}
+
+.tip.show { opacity: 1; }
+
+.tip::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-right: 1px solid color-mix(in srgb, var(--accent) 60%, var(--line));
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 60%, var(--line));
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  transform: rotate(45deg);
+}

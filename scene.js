@@ -373,7 +373,7 @@ STACK.forEach(([name, slug], i) => {
   sprite.position.set(radius, (lr() - 0.5) * 0.4, 0);
   pivot.add(sprite);
   plane.add(pivot);
-  labels.push({ material, pivot, speed: (0.025 + lr() * 0.04) * (i % 2 ? 1 : -1) });
+  labels.push({ name, sprite, material, pivot, speed: (0.025 + lr() * 0.04) * (i % 2 ? 1 : -1) });
   loadIcon(slug)
     .then((img) => {
       const ctx = c.getContext("2d");
@@ -383,6 +383,55 @@ STACK.forEach(([name, slug], i) => {
       if (reduced) render();
     })
     .catch(() => {});
+});
+
+/* ---------- click an icon → name popover that follows it ---------- */
+const tip = document.createElement("div");
+tip.className = "tip";
+tip.setAttribute("role", "status");
+document.body.appendChild(tip);
+
+const raycaster = new THREE.Raycaster();
+const ndc = new THREE.Vector2();
+const tipPos = new THREE.Vector3();
+let selected = null;
+
+function hitIcon(event) {
+  if (event.target.closest("a, button, .card, .job, .link-row, .web, .nav, h1, p, li, img")) return null;
+  ndc.set((event.clientX / window.innerWidth) * 2 - 1, -(event.clientY / window.innerHeight) * 2 + 1);
+  raycaster.setFromCamera(ndc, camera);
+  const hits = raycaster.intersectObjects(labels.filter((l) => l.sprite.visible).map((l) => l.sprite), false);
+  return hits.length ? labels.find((l) => l.sprite === hits[0].object) : null;
+}
+
+function select(label) {
+  selected = label;
+  if (label) tip.textContent = label.name;
+  tip.classList.toggle("show", Boolean(label));
+  updateTip();
+}
+
+function updateTip() {
+  labels.forEach((l) => {
+    const on = l === selected;
+    l.sprite.scale.setScalar(on ? 0.66 : 0.52);
+    l.material.opacity = on ? 1 : 0.9;
+  });
+  if (!selected) return;
+  selected.sprite.getWorldPosition(tipPos).project(camera);
+  const x = (tipPos.x * 0.5 + 0.5) * window.innerWidth;
+  const y = (-tipPos.y * 0.5 + 0.5) * window.innerHeight;
+  tip.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, calc(-100% - 26px))`;
+}
+
+window.addEventListener("click", (event) => {
+  const hit = hitIcon(event);
+  select(hit && hit !== selected ? hit : null);
+});
+
+window.addEventListener("pointermove", (event) => {
+  if (event.pointerType !== "mouse") return;
+  document.body.style.cursor = hitIcon(event) ? "pointer" : "";
 });
 
 /* ---------- data links: core ↔ planets ---------- */
@@ -588,6 +637,8 @@ function tick(now) {
   camera.position.x = look.y * 0.9;
   camera.position.y = 0.2 - look.x * 0.7;
   render();
+  if (selected && scrollP > 0.6) select(null);
+  else updateTip();
   frame = requestAnimationFrame(tick);
 }
 
