@@ -1,4 +1,17 @@
 import * as THREE from "three";
+import i_nodedotjs from "../icons/nodedotjs.svg";
+import i_express from "../icons/express.svg";
+import i_react from "../icons/react.svg";
+import i_redux from "../icons/redux.svg";
+import i_nextdotjs from "../icons/nextdotjs.svg";
+import i_postgresql from "../icons/postgresql.svg";
+import i_mongodb from "../icons/mongodb.svg";
+import i_amazonaws from "../icons/amazonaws.svg";
+import i_python from "../icons/python.svg";
+import i_fastapi from "../icons/fastapi.svg";
+import i_flask from "../icons/flask.svg";
+import i_redis from "../icons/redis.svg";
+const ICONS = { nodedotjs: i_nodedotjs, express: i_express, react: i_react, redux: i_redux, nextdotjs: i_nextdotjs, postgresql: i_postgresql, mongodb: i_mongodb, amazonaws: i_amazonaws, python: i_python, fastapi: i_fastapi, flask: i_flask, redis: i_redis };
 
 /* A tech-flavoured solar system: a glowing "core" star, textured planets with
    rings, moons and a satellite, an asteroid belt, and faint data-links that tie
@@ -14,7 +27,7 @@ if (!canvas) throw new Error("missing stage");
 
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 120);
@@ -349,7 +362,7 @@ const labels = [];
 const lr = rand(909);
 
 async function loadIcon(slug) {
-  const svg = (await (await fetch(`icons/${slug}.svg`)).text()).replace("<svg", '<svg fill="#fff" width="128" height="128"');
+  const svg = ICONS[slug].replace("<svg", '<svg fill="#fff" width="128" height="128"');
   const img = new Image();
   img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   await img.decode();
@@ -566,6 +579,8 @@ function render() {
 
 paint();
 resize();
+render();
+requestAnimationFrame(() => canvas.classList.add("ready"));
 
 window.addEventListener("pointermove", (event) => {
   pointer.x = (event.clientX / window.innerWidth) * 2 - 1;
@@ -596,7 +611,15 @@ if (reduced) window.addEventListener("scroll", resize, { passive: true });
 let frame = 0;
 let last = performance.now();
 
+let skip = false;
 function tick(now) {
+  if (scrollP > 0.97) {
+    skip = !skip;
+    if (skip) {
+      frame = requestAnimationFrame(tick);
+      return;
+    }
+  }
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   time += dt;

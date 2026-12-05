@@ -6,21 +6,17 @@
   <title>Islam Abdelfattah — Founder &amp; Engineer</title>
   <meta name="description" content="Islam Abdelfattah — founder and engineer. Co-founder &amp; CEO of Paccgo, building backend systems, mobile products and the infrastructure that ships them.">
   <meta name="theme-color" content="#090a0c">
+  <meta property="og:title" content="Islam Abdelfattah — Founder &amp; Engineer">
+  <meta property="og:description" content="Backend, mobile and DevOps — products built end to end.">
+  <meta property="og:type" content="website">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="icon" type="image/x-icon" href="favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="preload" href="fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="site.css">
-  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-144061270-1"></script>
-  <script>
-    globalThis.dataLayer = globalThis.dataLayer || [];
-    function gtag() { dataLayer.push(arguments); }
-    gtag("js", new Date());
-    gtag("config", "UA-144061270-1");
-  </script>
+  <link rel="modulepreload" href="dist/main.js">
   <script>
     document.documentElement.classList.add("js");
     try {
@@ -31,20 +27,22 @@
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
+  <div class="progress" aria-hidden="true"></div>
+  <div class="cursor" aria-hidden="true"><span class="cursor-label"></span></div>
   <canvas id="stage" aria-hidden="true"></canvas>
   <div class="vignette" aria-hidden="true"></div>
   <div class="glow" aria-hidden="true"></div>
   <div class="grain" aria-hidden="true"></div>
   <div class="shell">
     <header class="nav">
-      <a class="brand" href="#home"><svg class="rocket" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-          <g class="flame">
-            <path class="flame-out" d="M9.4 16.6 Q12 25 14.6 16.6 Z"/>
-          </g>
+      <a class="brand" href="#home">
+        <svg class="rocket" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <g class="flame"><path class="flame-out" d="M9.4 16.6 Q12 25 14.6 16.6 Z"/></g>
           <path class="fin" d="M8 11.5 L4.6 17 L8 16 Z M16 11.5 L19.4 17 L16 16 Z"/>
           <path class="body" d="M12 1.5 C15.2 4.6 16.2 8.6 16.2 12.5 L16.2 16.6 L7.8 16.6 L7.8 12.5 C7.8 8.6 8.8 4.6 12 1.5 Z"/>
           <circle class="win" cx="12" cy="9" r="1.9"/>
-        </svg>Islam Abdelfattah</a>
+        </svg>Islam Abdelfattah
+      </a>
       <button class="menu" type="button" aria-expanded="false" aria-controls="nav-links">
         <span class="menu-bars" aria-hidden="true"></span>
         <span class="sr">Menu</span>
@@ -60,136 +58,156 @@
         <span class="knob" aria-hidden="true"></span>
       </button>
     </header>
+
     <main id="content" class="page">
 
       <section id="home" class="hero">
         <div class="hero-copy">
-        <div class="portrait rise" style="--d: 0ms">
-          <span class="ring" aria-hidden="true"></span>
-          <img src="profilepic.jpg" alt="Islam Abdelfattah">
-        </div>
-          <p class="status rise" style="--d: 20ms"><span class="dot" aria-hidden="true"></span>Building Paccgo · open to ambitious work</p>
-          <p class="kicker rise" style="--d: 60ms">Founder · Engineer · Systems builder</p>
-          <h1 class="rise" style="--d: 120ms">Islam<br>Abdelfattah</h1>
-          <p class="lede rise" style="--d: 220ms">
+          <div class="hero-id">
+            <div class="portrait rise" style="--d: 0ms">
+              <span class="ring" aria-hidden="true"></span>
+              <picture>
+                <source srcset="profile-176.webp" type="image/webp">
+                <img src="profile-176.jpg" width="88" height="88" alt="Islam Abdelfattah" decoding="async">
+              </picture>
+            </div>
+            <p class="status rise" style="--d: 60ms"><span class="dot" aria-hidden="true"></span>Building Paccgo · open to ambitious work</p>
+          </div>
+          <p class="kicker rise" style="--d: 100ms">Founder · Engineer · Systems builder</p>
+          <h1 aria-label="Islam Abdelfattah">
+            <span class="line"><span style="--d: 140ms">Islam</span></span>
+            <span class="line"><span style="--d: 240ms">Abdelfattah</span></span>
+          </h1>
+          <p class="lede rise" style="--d: 360ms">
             I build products end to end — the <strong>backend</strong> that carries the load,
             the <strong>mobile</strong> app people actually use, and the <strong>DevOps</strong> pipeline that ships it all without drama.
           </p>
-          <p class="intro rise" style="--d: 300ms">
+          <p class="intro rise" style="--d: 430ms">
             Co-founder &amp; CEO of <a href="https://paccgo.com" target="_blank" rel="noopener">Paccgo, Inc.</a>
             Five years of shipping production software, from first commit to scaled platform.
           </p>
-          <div class="actions rise" style="--d: 380ms">
-            <a class="btn" href="#projects">
-              See the work
+          <div class="actions rise" style="--d: 500ms">
+            <a class="btn magnetic" href="#projects">
+              <span>See the work</span>
               <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </a>
-            <a class="btn ghost" target="_blank" rel="noopener" href="Islam_Abdelfattah_resume.pdf">Résumé (PDF)</a>
+            <a class="btn ghost magnetic" target="_blank" rel="noopener" href="Islam_Abdelfattah_resume.pdf"><span>Résumé (PDF)</span></a>
           </div>
+        </div>
+        <div class="hero-meta rise" style="--d: 640ms" aria-hidden="true">
+          <span class="scroll-cue"><i></i>Scroll</span>
+          <span>Egypt · <time class="clock">--:--</time> local</span>
         </div>
       </section>
 
+      <div class="marquee" aria-hidden="true">
+        <div class="track">
+          <span>Backend</span><i>✦</i><span>Mobile</span><i>✦</i><span>DevOps</span><i>✦</i><span>Founder</span><i>✦</i><span>AI-assisted</span><i>✦</i>
+          <span>Backend</span><i>✦</i><span>Mobile</span><i>✦</i><span>DevOps</span><i>✦</i><span>Founder</span><i>✦</i><span>AI-assisted</span><i>✦</i>
+        </div>
+      </div>
+
       <section id="experience" class="section">
         <header class="page-head">
-          <p class="kicker reveal">Where I've built</p>
-          <h2 class="section-title reveal">Built in production, role by role.</h2>
+          <p class="sec-no reveal"><b>01</b>Experience</p>
+          <h2 class="section-title reveal">Built in production, <em>role by role.</em></h2>
           <p class="section-lede reveal">From travel-booking APIs and an Arabic-language AI backend to co-founding a company of my own.</p>
         </header>
         <div class="timeline">
           <article class="job reveal">
-            <div class="job-top">
-              <div>
-                <h3>Full Stack Developer</h3>
-                <p class="company">TopFlightApps · Remote</p>
-              </div>
+            <div class="job-meta">
               <span class="when">Jan '25 – Present</span>
+              <p class="company">TopFlightApps · Remote</p>
             </div>
-            <ul>
-              <li>Led development of the marketing funnel for a consumer health and fitness app in Next.js and Node.js, serving ~4,000 daily users and cutting third-party costs by 43%.</li>
-              <li>Shipped React Native features including subscription flows, casting and adaptive UI improvements, working closely with UI/UX designers.</li>
-              <li>Extended backend REST APIs with challenge tracking, notification systems and analytics endpoints on Express.js and PostgreSQL.</li>
-            </ul>
+            <div class="job-body">
+              <h3>Full Stack Developer</h3>
+              <ul>
+                <li>Led development of the marketing funnel for a consumer health and fitness app in Next.js and Node.js, serving ~4,000 daily users and cutting third-party costs by 43%.</li>
+                <li>Shipped React Native features including subscription flows, casting and adaptive UI improvements, working closely with UI/UX designers.</li>
+                <li>Extended backend REST APIs with challenge tracking, notification systems and analytics endpoints on Express.js and PostgreSQL.</li>
+              </ul>
+            </div>
           </article>
           <article class="job reveal">
-            <div class="job-top">
-              <div>
-                <h3>Co-Founder &amp; CEO — Backend and Mobile</h3>
-                <p class="company"><a href="https://paccgo.com/" target="_blank" rel="noopener">Paccgo, Inc.</a></p>
-              </div>
+            <div class="job-meta">
               <span class="when">Feb '23 – Present</span>
+              <p class="company"><a href="https://paccgo.com/" target="_blank" rel="noopener">Paccgo, Inc.</a></p>
             </div>
-            <ul>
-              <li>Co-founded Paccgo and lead the engineering team, owning everything from architecture to production releases.</li>
-              <li>Architected a highly available Node.js backend on Express, MongoDB, Postgres and AWS — built to scale with demand.</li>
-              <li>Built the React Native and Redux mobile experience with UX as a first-class concern.</li>
-              <li>Stood up a continuous delivery pipeline so features ship faster and the product iterates weekly, not quarterly.</li>
-              <li>Hold the codebase to a high bar: thorough testing and ruthless removal of dead code.</li>
-            </ul>
+            <div class="job-body">
+              <h3>Co-Founder &amp; CEO — Backend and Mobile</h3>
+              <ul>
+                <li>Co-founded Paccgo and lead the engineering team, owning everything from architecture to production releases.</li>
+                <li>Architected a highly available Node.js backend on Express, MongoDB, Postgres and AWS — built to scale with demand.</li>
+                <li>Built the React Native and Redux mobile experience with UX as a first-class concern.</li>
+                <li>Stood up a continuous delivery pipeline so features ship faster and the product iterates weekly, not quarterly.</li>
+                <li>Hold the codebase to a high bar: thorough testing and ruthless removal of dead code.</li>
+              </ul>
+            </div>
           </article>
           <article class="job reveal">
-            <div class="job-top">
-              <div>
-                <h3>Backend Developer</h3>
-                <p class="company"><a href="https://naseej.com/" target="_blank" rel="noopener">Naseej AAS</a></p>
-              </div>
+            <div class="job-meta">
               <span class="when">Jan '23 – Jun '23</span>
+              <p class="company"><a href="https://naseej.com/" target="_blank" rel="noopener">Naseej AAS</a></p>
             </div>
-            <ul>
-              <li>Led development of the Python Flask backend for ArabicGPT, tuned for fast, reliable Arabic language processing.</li>
-              <li>Extended the platform across Flask, Frappe and JS services, improving performance and usability.</li>
-              <li>Drove code quality and collaboration through Azure DevOps.</li>
-              <li>Worked fluently across a multicultural team.</li>
-            </ul>
+            <div class="job-body">
+              <h3>Backend Developer</h3>
+              <ul>
+                <li>Led development of the Python Flask backend for ArabicGPT, tuned for fast, reliable Arabic language processing.</li>
+                <li>Extended the platform across Flask, Frappe and JS services, improving performance and usability.</li>
+                <li>Drove code quality and collaboration through Azure DevOps.</li>
+                <li>Worked fluently across a multicultural team.</li>
+              </ul>
+            </div>
           </article>
           <article class="job reveal">
-            <div class="job-top">
-              <div>
-                <h3>Junior Back-end Developer</h3>
-                <p class="company"><a href="https://tqniat.com/" target="_blank" rel="noopener">Tqniat Lab</a></p>
-              </div>
+            <div class="job-meta">
               <span class="when">April '22 – Jan '23</span>
+              <p class="company"><a href="https://tqniat.com/" target="_blank" rel="noopener">Tqniat Lab</a></p>
             </div>
-            <ul>
-              <li>Built scalable Python FastAPI microservices and APIs powering MENA flight and hotel booking.</li>
-              <li>Improved real-time data sync and availability across existing APIs.</li>
-              <li>Cut query latency with SQLAlchemy and Redis optimizations.</li>
-              <li>Untangled third-party integration issues to keep the booking experience seamless.</li>
-            </ul>
+            <div class="job-body">
+              <h3>Junior Back-end Developer</h3>
+              <ul>
+                <li>Built scalable Python FastAPI microservices and APIs powering MENA flight and hotel booking.</li>
+                <li>Improved real-time data sync and availability across existing APIs.</li>
+                <li>Cut query latency with SQLAlchemy and Redis optimizations.</li>
+                <li>Untangled third-party integration issues to keep the booking experience seamless.</li>
+              </ul>
+            </div>
           </article>
           <article class="job reveal">
-            <div class="job-top">
-              <div>
-                <h3>Intern Backend Developer</h3>
-                <p class="company"><a href="https://tqniat.com/" target="_blank" rel="noopener">Tqniat Lab</a></p>
-              </div>
+            <div class="job-meta">
               <span class="when">Jan '22 – April '22</span>
+              <p class="company"><a href="https://tqniat.com/" target="_blank" rel="noopener">Tqniat Lab</a></p>
             </div>
-            <ul>
-              <li>Helped launch the MENA travel platform, gaining end-to-end delivery experience.</li>
-              <li>Widened booking options by integrating certified third-party APIs.</li>
-            </ul>
+            <div class="job-body">
+              <h3>Intern Backend Developer</h3>
+              <ul>
+                <li>Helped launch the MENA travel platform, gaining end-to-end delivery experience.</li>
+                <li>Widened booking options by integrating certified third-party APIs.</li>
+              </ul>
+            </div>
           </article>
           <article class="job reveal">
-            <div class="job-top">
-              <div>
-                <h3>Software Developer Intern</h3>
-                <p class="company"><a href="https://ahramsg.com/" target="_blank" rel="noopener">Ahram Security Group</a></p>
-              </div>
+            <div class="job-meta">
               <span class="when">July '21 – Sept '21</span>
+              <p class="company"><a href="https://ahramsg.com/" target="_blank" rel="noopener">Ahram Security Group</a></p>
             </div>
-            <ul>
-              <li>Built Ahram Slitting Software in C# and WPF, minimizing steel slicing waste and maximizing material usage.</li>
-              <li>Automated product combination, cutting errors and lifting productivity by over 70%.</li>
-              <li>Worked with the planning team to tailor the final product to real factory needs.</li>
-            </ul>
+            <div class="job-body">
+              <h3>Software Developer Intern</h3>
+              <ul>
+                <li>Built Ahram Slitting Software in C# and WPF, minimizing steel slicing waste and maximizing material usage.</li>
+                <li>Automated product combination, cutting errors and lifting productivity by over 70%.</li>
+                <li>Worked with the planning team to tailor the final product to real factory needs.</li>
+              </ul>
+            </div>
           </article>
         </div>
       </section>
 
       <section id="skills" class="section">
         <header class="page-head">
-          <p class="kicker reveal">The toolkit</p>
-          <h2 class="section-title reveal">Backend-first. Mobile-capable. Owns the infrastructure.</h2>
+          <p class="sec-no reveal"><b>02</b>Toolkit</p>
+          <h2 class="section-title reveal">Backend-first. Mobile-capable. <em>Owns the infrastructure.</em></h2>
           <p class="section-lede reveal">I pick the tool the problem needs, then go deep enough to run it in production — and I work with AI assistants every day to move faster without lowering the bar.</p>
         </header>
         <div id="web" class="web reveal" role="group" aria-label="Interactive map of my skills and how they connect">
@@ -200,121 +218,115 @@
 
       <section id="projects" class="section">
         <header class="page-head">
-          <p class="kicker reveal">Selected work</p>
-          <h2 class="section-title reveal">Things I've built and shipped.</h2>
+          <p class="sec-no reveal"><b>03</b>Projects</p>
+          <h2 class="section-title reveal">Things I've built <em>and shipped.</em></h2>
           <p class="section-lede reveal">A company, an open-source library, and a long trail of full-stack products — each one taught me something about building software that holds up.</p>
         </header>
         <div class="stack">
-          <a class="card project flagship reveal" href="https://paccgo.com" target="_blank" rel="noopener">
+          <a class="project flagship reveal" href="https://paccgo.com" target="_blank" rel="noopener" data-cursor="Visit">
             <span class="index-no">01</span>
-            <div>
+            <div class="p-main">
               <p class="tag">Flagship · Co-founder &amp; CEO</p>
               <h3>Paccgo, Inc.</h3>
               <p>A peer-to-peer delivery platform connecting shoppers with travelers already heading the same way — making cross-border delivery cheaper, faster and secure. It also opens local stores to a global customer base through direct delivery. I lead the product and the engineering behind it.</p>
             </div>
+            <span class="p-go" aria-hidden="true">↗</span>
           </a>
-          <a class="card project reveal" href="https://github.com/islamaf/router-wrapper-js" target="_blank" rel="noopener">
+          <a class="project reveal" href="https://github.com/islamaf/router-wrapper-js" target="_blank" rel="noopener" data-cursor="Visit">
             <span class="index-no">02</span>
-            <div>
+            <div class="p-main">
               <p class="tag">Open source · on npm</p>
               <h3>RouterWrapperJs</h3>
               <p>A routing layer for Node backends: compact route definitions, expressive chaining, and middleware abstracted out of the way. Published as <code>router-wrapper-js</code>.</p>
             </div>
+            <span class="p-go" aria-hidden="true">↗</span>
           </a>
-          <a class="card project reveal" href="https://github.com/islamaf/A-Short-Story" target="_blank" rel="noopener">
+          <a class="project reveal" href="https://github.com/islamaf/A-Short-Story" target="_blank" rel="noopener" data-cursor="Visit">
             <span class="index-no">03</span>
-            <div>
+            <div class="p-main">
               <h3>A Short Story</h3>
               <p>A full-stack platform for sharing short stories — Node.js, Express, React, Tailwind, MongoDB and Redis.</p>
             </div>
+            <span class="p-go" aria-hidden="true">↗</span>
           </a>
-          <a class="card project reveal" href="https://github.com/islamaf/BeeXtrovert/" target="_blank" rel="noopener">
+          <a class="project reveal" href="https://github.com/islamaf/BeeXtrovert/" target="_blank" rel="noopener" data-cursor="Visit">
             <span class="index-no">04</span>
-            <div>
+            <div class="p-main">
               <h3>BeeXtrovert</h3>
               <p>A real-time chat application built on Node.js, Express, MongoDB and Socket.IO.</p>
             </div>
+            <span class="p-go" aria-hidden="true">↗</span>
           </a>
-          <a class="card project reveal" href="https://github.com/islamaf/News-Collab" target="_blank" rel="noopener">
+          <a class="project reveal" href="https://github.com/islamaf/News-Collab" target="_blank" rel="noopener" data-cursor="Visit">
             <span class="index-no">05</span>
-            <div>
+            <div class="p-main">
               <h3>NewsCollab</h3>
               <p>A Flask application that aggregates trending stories from multiple news platforms into one feed.</p>
             </div>
+            <span class="p-go" aria-hidden="true">↗</span>
           </a>
-          <a class="card project reveal" href="https://github.com/islamaf/Museum-Of-Ordinary-Artists" target="_blank" rel="noopener">
+          <a class="project reveal" href="https://github.com/islamaf/Museum-Of-Ordinary-Artists" target="_blank" rel="noopener" data-cursor="Visit">
             <span class="index-no">06</span>
-            <div>
+            <div class="p-main">
               <h3>Museum of Ordinary Artists</h3>
               <p>A Flask web app where everyday artists share their work.</p>
             </div>
+            <span class="p-go" aria-hidden="true">↗</span>
           </a>
-          <a class="card project reveal" href="https://github.com/islamaf/Encryptme" target="_blank" rel="noopener">
+          <a class="project reveal" href="https://github.com/islamaf/Encryptme" target="_blank" rel="noopener" data-cursor="Visit">
             <span class="index-no">07</span>
-            <div>
+            <div class="p-main">
               <h3>Encryptme</h3>
               <p>A Django web application for encrypting and decrypting messages.</p>
             </div>
+            <span class="p-go" aria-hidden="true">↗</span>
           </a>
-          <a class="card project reveal" href="https://github.com/islamaf/node-weather-website/" target="_blank" rel="noopener">
+          <a class="project reveal" href="https://github.com/islamaf/node-weather-website/" target="_blank" rel="noopener" data-cursor="Visit">
             <span class="index-no">08</span>
-            <div>
+            <div class="p-main">
               <h3>Weather App</h3>
               <p>A Node.js weather forecasting web app.</p>
             </div>
+            <span class="p-go" aria-hidden="true">↗</span>
           </a>
-          <a class="card project reveal" href="https://github.com/islamaf" target="_blank" rel="noopener">
+          <a class="project reveal" href="https://github.com/islamaf" target="_blank" rel="noopener" data-cursor="Visit">
             <span class="index-no">09</span>
-            <div>
+            <div class="p-main">
               <h3>More on GitHub</h3>
               <p>Everything else I've been tinkering with, in the open.</p>
             </div>
+            <span class="p-go" aria-hidden="true">↗</span>
           </a>
         </div>
       </section>
 
-      <section id="contact" class="section">
-        <header class="page-head">
-          <p class="kicker reveal">Say hello</p>
-          <h2 class="section-title reveal">Have something ambitious in mind?</h2>
-          <p class="section-lede reveal">I'm always up for a conversation about hard problems, new products and strong teams. Pick a channel — I'll get back to you.</p>
-        </header>
-        <div class="links">
-          <button class="link-row reveal" type="button" data-copy="Islam_9t9@yahoo.com">
-            <span class="kicker">Email</span>
-            <span class="row-title">Islam_9t9@yahoo.com</span>
-            <span class="row-go">Copy</span>
-          </button>
-          <a class="link-row reveal" href="https://www.linkedin.com/in/islam-abdelfattah-31661b151/" target="_blank" rel="noopener">
-            <span class="kicker">Work</span>
-            <span class="row-title">LinkedIn</span>
-            <span class="row-go">Open</span>
-          </a>
-          <a class="link-row reveal" href="https://www.instagram.com/islamaf_/" target="_blank" rel="noopener">
-            <span class="kicker">Social</span>
-            <span class="row-title">Instagram</span>
-            <span class="row-go">Open</span>
-          </a>
-          <a class="link-row reveal" href="http://t.me/islamaf1" target="_blank" rel="noopener">
-            <span class="kicker">Chat</span>
-            <span class="row-title">Telegram</span>
-            <span class="row-go">Open</span>
-          </a>
+      <section id="contact" class="section contact">
+        <p class="sec-no reveal"><b>04</b>Contact</p>
+        <h2 class="cta reveal">Have something <em>ambitious</em> in mind?</h2>
+        <p class="section-lede reveal">I'm always up for a conversation about hard problems, new products and strong teams. Pick a channel — I'll get back to you.</p>
+        <button class="mail magnetic reveal" type="button" data-copy="Islam_9t9@yahoo.com" data-cursor="Copy">
+          <span class="mail-text">Islam_9t9@yahoo.com</span>
+          <span class="mail-go">Copy</span>
+        </button>
+        <div class="socials">
+          <a class="social reveal" href="https://www.linkedin.com/in/islam-abdelfattah-31661b151/" target="_blank" rel="noopener"><span>LinkedIn</span><i>↗</i></a>
+          <a class="social reveal" href="https://www.instagram.com/islamaf_/" target="_blank" rel="noopener"><span>Instagram</span><i>↗</i></a>
+          <a class="social reveal" href="http://t.me/islamaf1" target="_blank" rel="noopener"><span>Telegram</span><i>↗</i></a>
+          <a class="social reveal" href="https://github.com/islamaf" target="_blank" rel="noopener"><span>GitHub</span><i>↗</i></a>
         </div>
       </section>
 
     </main>
+
     <footer class="foot">
-      <span>© Islam Abdelfattah</span>
-      <a href="https://github.com/islamaf" target="_blank" rel="noopener">GitHub</a>
+      <div class="wordmark" aria-hidden="true">Islam Abdelfattah</div>
+      <div class="foot-row">
+        <span>© Islam Abdelfattah</span>
+        <a href="#home">Back to top ↑</a>
+      </div>
     </footer>
   </div>
   <div class="toast" role="status"></div>
-  <script type="importmap">
-    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
-  </script>
-  <script type="module" src="scene.js"></script>
-  <script type="module" src="web.js"></script>
-  <script type="module" src="site.js"></script>
+  <script type="module" src="dist/main.js"></script>
 </body>
 </html>

@@ -1,5 +1,12 @@
 {
-  "dependencies": {
-    "pnpm": "^10.28.1"
+  "name": "islamaf-github-io",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/main.js src/scene.js --bundle --splitting --format=esm --minify --loader:.svg=text --target=es2020 --outdir=dist --entry-names=[name] --chunk-names=chunks/[name]-[hash]"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "three": "0.170.0"
   }
 }
