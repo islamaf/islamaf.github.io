@@ -1,135 +1,103 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
-
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Islam Abdelfattah</title>
+  <meta name="description" content="Islam Abdelfattah — backend, mobile, and DevOps.">
+  <meta name="theme-color" content="#090a0c">
   <link rel="icon" type="image/x-icon" href="profilepic.ico">
-  <link rel="stylesheet" href="reset.css">
-  <link rel="stylesheet" href="tNav.css">
-  <link rel="stylesheet" href="article.css">
-  <link rel="stylesheet" href="footer.css">
-  <link href="https://fonts.googleapis.com/css?family=Cairo|Literata|Montserrat:300|Raleway:200&display=swap"
-    rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-  <!-- Global site tag (gtag.js) - Google Analytics -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="site.css">
   <script async src="https://www.googletagmanager.com/gtag/js?id=UA-144061270-1"></script>
   <script>
-    window.dataLayer = window.dataLayer || [];
+    globalThis.dataLayer = globalThis.dataLayer || [];
     function gtag() { dataLayer.push(arguments); }
-    gtag('js', new Date());
-
-    gtag('config', 'UA-144061270-1');
+    gtag("js", new Date());
+    gtag("config", "UA-144061270-1");
+  </script>
+  <script>
+    document.documentElement.classList.add("js");
+    try {
+      var saved = localStorage.getItem("theme");
+      if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+    } catch (e) {}
   </script>
 </head>
-
-<body>
-  <nav>
-    <div class="logo">
-      <a href="index.html">
-        <h1>&#10094;Islam Abdelfattah/&#10095;</h1>
-      </a>
-    </div>
-    <ul class="topnav-links">
-      <li class="home fade">
-        <a style="border-bottom: 2px solid rgba(0, 0, 0, 0.8)" href="index.html">Home</a>
-      </li>
-      <li>
+<body data-page="home">
+  <a class="skip" href="#content">Skip to content</a>
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="glow" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="shell">
+    <header class="nav">
+      <a class="brand" href="index.html"><span class="mark" aria-hidden="true"></span>Islam Abdelfattah</a>
+      <button class="menu" type="button" aria-expanded="false" aria-controls="nav-links">
+        <span class="menu-bars" aria-hidden="true"></span>
+        <span class="sr">Menu</span>
+      </button>
+      <nav id="nav-links" class="nav-links">
+        <a href="index.html">Home</a>
         <a href="projects.html">Projects</a>
-      </li>
-      <li>
         <a href="skills.html">Skills</a>
-      </li>
-      <li>
         <a href="experience.html">Experience</a>
-      </li>
-      <li>
         <a href="contact.html">Contact</a>
-      </li>
-    </ul>
-  </nav>
-  <article>
-    <div class="index">
-      <div class="row">
-        <div class="column image-r">
-          <img src="profilepic.jpg" alt="Profile Picture" class="profile-pic" id="img">
-        </div>
-        <div class="column wai-r">
-          <div class="wai">
-            <p>
-              Hello! I am <span class="name">Islam Abdelfattah</span>. <br>
-              An Egyptian programmer who likes to build things.
-              A <span style="text-decoration: underline;">Backend</span> developer, <span
-                style="text-decoration: underline;">Mobile</span> developer and <span
-                style="text-decoration: underline;">DevOps</span> enjoyer!
-              <br>
-              Currently pursuing <a target="_blank" href="https://paccgo.com"
-                style="background-color: transparent; color: #008CFF;">Paccgo, Inc.</a>
-              and open to interesting opportunities!
-              <br>
-            </p>
+      </nav>
+      <button class="theme-switch" type="button" role="switch" aria-checked="false" aria-label="Switch to day mode">
+        <span class="knob" aria-hidden="true"></span>
+      </button>
+    </header>
+    <main id="content" class="page">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="kicker rise" style="--d: 40ms">Backend · Mobile · DevOps</p>
+          <h1 class="rise" style="--d: 120ms">Islam<br>Abdelfattah</h1>
+          <p class="lede rise" style="--d: 220ms">
+            Hello! I am an Egyptian programmer who likes to build things.
+            A <strong>backend</strong> developer, <strong>mobile</strong> developer and <strong>DevOps</strong> enjoyer.
+          </p>
+          <p class="intro rise" style="--d: 300ms">
+            Currently pursuing <a href="https://paccgo.com" target="_blank" rel="noopener">Paccgo, Inc.</a>
+            and open to interesting opportunities.
+          </p>
+          <div class="actions rise" style="--d: 380ms">
+            <a class="btn" target="_blank" rel="noopener" href="Islam_Abdelfattah_resume.pdf">
+              PDF Curriculum Vitae
+              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
           </div>
         </div>
-      </div>
-    </div>
-    <div style="display: flex; justify-content: center; margin-top: 1.75rem;">
-      <div style="display: flex; flex-direction: row;">
-        <svg height="32" aria-hidden="true" viewBox="0 0 16 16" version="1.1" width="32" style="align-self: center;"
-          data-view-component="true">
-          <path
-            d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z">
-          </path>
-        </svg>
-        <p style="font-size: 1.6rem; padding-left: 0.75rem;">
-          Check out
-          <a href="https://github.com/islamaf/router-wrapper-js" target="_blank"
-            style="background-color: transparent; color: #008CFF;">
-            RouterWrapperJs
-          </a>
-          on GitHub
-        </p>
-      </div>
-    </div>
-    <div style="display: flex; justify-content: center; margin-bottom: 2rem;">
-      <div style="display: flex; flex-direction: row; margin-top: 0.75rem;">
-        <svg width="32" height="32" viewBox="0 0 500 195" version="1.1" xmlns="http://www.w3.org/2000/svg"
-          style="align-self: center;" xmlns:xlink="http://www.w3.org/1999/xlink"
-          xmlns:sketch="http://www.bohemiancoding.com/sketch/ns">
-          <g id="Page 1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-            <path
-              d="M0,0 L500,0 L500,168 L250,168 L250,195 L139,195 L139,168 L0,168 Z M28.304251,139.493165 L83.536238,139.49349 L83.5362388,55.5592922 L111.304251,55.5592922 L111.304251,139.493491 L138.822477,139.493491 L138.822477,28.4929443 L28.304251,28.4929443 Z M166.333333,28 L166.666667,168 L221.666667,168 L221.666667,140.067308 L277.345845,140.067308 L277.345845,28 Z M221,55 L250,55 L250,112 L221,112 Z M305.333333,28 L305.333333,139 L360.664651,139 L360.664651,55.666008 L388.33133,55.666008 L388.33133,139.000547 L415.967888,139.000547 L415.967888,56 L443.664659,56 L443.664659,139 L471.338699,139 L471.338699,28 Z M305.333333,28"
-              id="Rectangle 1" fill="#CD3632" />
-          </g>
-        </svg>
-        <p style="font-size: 1.6rem; padding-left: 0.75rem;">
-          Check out
-          <a href="https://www.npmjs.com/package/router-wrapper-js" target="_blank"
-            style="background-color: transparent; color: #008CFF;">
-            RouterWrapperJs
-          </a>
-          on NPM
-        </p>
-      </div>
-    </div>
-    <div class="cv">
-      <a target="_blank" href="Islam_Abdelfattah_resume.pdf">
-        <button type="button">
-          PDF Curriculum Vitae
-        </button>
-      </a>
-    </div>
-  </article>
-  <script type="text/javascript">
-    function copyEmail(that) {
-      var inp = document.createElement('input');
-      document.body.appendChild(inp)
-      inp.value = that.textContent
-      inp.select();
-      document.execCommand('copy', false);
-      inp.remove();
-    } 
+        <div class="portrait rise" style="--d: 180ms">
+          <span class="ring" aria-hidden="true"></span>
+          <img src="profilepic.jpg" alt="Islam Abdelfattah">
+        </div>
+      </section>
+      <section class="spotlights">
+        <a class="card reveal" href="https://github.com/islamaf/router-wrapper-js" target="_blank" rel="noopener">
+          <p class="kicker">GitHub</p>
+          <h2>RouterWrapperJs</h2>
+          <p>A wrapper for backend framework routes — more compact, with better chaining.</p>
+        </a>
+        <a class="card reveal" href="https://www.npmjs.com/package/router-wrapper-js" target="_blank" rel="noopener">
+          <p class="kicker">NPM</p>
+          <h2>router-wrapper-js</h2>
+          <p>The same library, published for Node projects.</p>
+        </a>
+      </section>
+    </main>
+    <footer class="foot">
+      <span>Islam Abdelfattah</span>
+      <a href="https://github.com/islamaf" target="_blank" rel="noopener">GitHub</a>
+    </footer>
+  </div>
+  <div class="toast" role="status"></div>
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
   </script>
+  <script type="module" src="scene.js"></script>
+  <script type="module" src="site.js"></script>
 </body>
-
 </html>
